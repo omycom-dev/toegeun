@@ -522,7 +522,8 @@ O.board = c => { const L = []; for (let i = 0; i + 3 < c.length; i += 4) { let n
 O.sim = c => {
   const s = new Sim({ seed: 7, mode: 'sos', hero: 'garu', boost: {}, stamps: 0 }); Object.assign(s.s, { luck: 0, luckGain: 0, crit: 0, grace: 1e9 }); s.need = 1e9; s.nextWave = 1e9; s.bossI = 9; s.load(O.board(c)); for (let i = 0; i < 300; i++) s.step();
   s.ev.length = 0; for (const b of s.bodies) b.top = 0; s.queue = [O.TIER, 1, 1, 1, 1]; s.cool = 0; s.combo = s.comboT = 0; s.score = s.coins = 0; s.one = { n: 0, t: 0, q: 0, fly: 0, done: 0, m: s.merges };
-  const st = s.step.bind(s); s.step = () => { if (s.combo) s.comboT = 9; st(); s.luckBar = 0; s.charge = 0; const o = s.one; if (!o.fly || o.done) return; const m = s.merges - o.m; o.t += DT; if (m > o.n) { o.n = m; o.q = 0; } else o.q += DT; let v = 0; for (const b of s.bodies) v = Math.max(v, Math.abs(b.vx) + Math.abs(b.vy)); if ((o.t > 1.1 && o.q > 1.0 && (v < 1.6 || o.q > 2.2)) || o.t > 12) o.done = 1; };
+  // 떡을 놓기 전에는 시간이 멈춰 있다: 생각하는 동안 찜기가 저절로 움직이거나 합쳐지지 않게 (놓을 때는 늘 새 찜기로 시작한다)
+  const st = s.step.bind(s); s.step = () => { const o = s.one; if (!o.fly) { if (!o.z) { o.z = 1; for (const b of s.bodies) b.vx = b.vy = b.w = 0; } return; } if (s.combo) s.comboT = 9; st(); s.luckBar = 0; s.charge = 0; if (o.done) return; const m = s.merges - o.m; o.t += DT; if (m > o.n) { o.n = m; o.q = 0; } else o.q += DT; let v = 0; for (const b of s.bodies) v = Math.max(v, Math.abs(b.vx) + Math.abs(b.vy)); if ((o.t > 1.1 && o.q > 1.0 && (v < 1.6 || o.q > 2.2)) || o.t > 12) o.done = 1; };
   return s;
 };
 O.play = (c, x) => { const s = O.sim(c); s.drop(O.snap(x)); s.one.fly = 1; return s; };
@@ -1392,7 +1393,7 @@ const CH = 'https://www.youtube.com/channel/UCbnM8t1eHfV75To4cjeHWyQ', M = META,
 const T = s => Date.parse(s + ':00+09:00'), now = () => Date.now() + (S.shift || 0), num = (v, a, b) => Math.min(b, Math.max(a, +v || 0));
 S.load = async function () {                                                  // 편성표는 show.json 하나만 고치면 바뀐다
   try {
-    const r = await fetch('show.json'); if (!r.ok) return; const d = await r.json();
+    let r = null; if (self.SHOW_URL) r = await fetch(self.SHOW_URL, { credentials: 'omit' }).catch(() => null); if (!r || !r.ok) r = await fetch('show.json'); if (!r.ok) return; const d = await r.json();
     S.eps = (d.eps || []).filter(e => /^[\w-]{11}$/.test(e.id) && T(e.at)).map(e => ({ n: num(e.n, 0, 9999), id: e.id, at: T(e.at), t: String(e.t || '').slice(0, 80), b: e.b, c: e.c, s: e.s, f: e.f, a: e.a || [], g: String(e.g || '').slice(0, 40) })).sort((a, b) => a.at - b.at);
     S.next = (d.next || []).map(T).filter(Boolean); S.codes = (d.codes || []).filter(c => Array.isArray(c) && Array.isArray(c[1]));
     S.log = (d.log || []).filter(l => T(l.at) && Array.isArray(l.m)).map(l => ({ at: T(l.at), m: l.m.filter(q => WHO[q[0]]).slice(0, 4).map(q => [q[0], String(q[1] || '').slice(0, 60)]) })).sort((a, b) => a.at - b.at);
@@ -1499,13 +1500,14 @@ const bot = mute || navigator.webdriver || /^(localhost|127\.)/.test(location.ho
 root.HIT = k => { if (bot) return; k = String(k).replace(/[^a-z0-9-]/g, '').slice(0, 24); for (const n of [k, k + '-' + day]) fetch('https://abacus.jasoncameron.dev/hit/toegeun-live/' + n, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, cache: 'no-store' }).catch(() => {}); };
 root.COUNT = k => fetch('https://abacus.jasoncameron.dev/get/toegeun-live/' + k, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(r => r.ok ? r.json() : { value: 0 }).then(j => +j.value || 0).catch(() => 0);
 let seen = 0; try { seen = sessionStorage.getItem('hit') ? 1 : 0; sessionStorage.setItem('hit', '1'); } catch (e) { }
-if (!seen) { root.HIT('open'); const s = new URLSearchParams(location.search).get('s') || (/youtube|youtu\.be/.test(document.referrer) ? 'yt' : /threads|instagram/.test(document.referrer) ? 'th' : /google|naver|daum|bing/.test(document.referrer) ? 'search' : document.referrer && !document.referrer.includes(location.host) ? 'site' : 'direct'); root.HIT('from-' + s.toLowerCase()); let old = 0; try { old = localStorage.getItem('been'); localStorage.setItem('been', '1'); } catch (e) { } if (!old) root.HIT('new'); }
+if (!seen) { root.HIT('open'); const s = root.PACK || new URLSearchParams(location.search).get('s') || (/youtube|youtu\.be/.test(document.referrer) ? 'yt' : /threads|instagram/.test(document.referrer) ? 'th' : /google|naver|daum|bing/.test(document.referrer) ? 'search' : document.referrer && !document.referrer.includes(location.host) ? 'site' : 'direct'); root.HIT('from-' + s.toLowerCase()); let old = 0; try { old = localStorage.getItem('been'); localStorage.setItem('been', '1'); } catch (e) { } if (!old) root.HIT('new'); }
 // 다음 날 다시 왔는지(이 폰에만 날짜를 적어 두고 횟수만 센다) · 3분 넘게 놀았는지
 try { const n = Math.floor((Date.now() + 9 * 36e5) / 864e5), f = +localStorage.getItem('d0') || 0, l = +localStorage.getItem('d1') || 0; if (!f) localStorage.setItem('d0', n); if (l !== n) { localStorage.setItem('d1', n); root.HIT('day'); if (f && f < n) root.HIT('back'); if (f && f === n - 1) root.HIT('back1'); } } catch (e) { }
 let sec = 0; const tm = setInterval(() => { if (document.hidden) return; if (++sec === 180) { root.HIT('min3'); clearInterval(tm); } }, 1000);
 // 홈 화면에 추가
 let ev = null; const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
 const add = () => { if (ev) { ev.prompt(); ev.userChoice.then(c => { if (c.outcome === 'accepted') { root.HIT('install'); root.INSTALL = null; } ev = null; }); } else if (ios) UI.modal(`<div class="box"><h2>홈 화면에 추가</h2><p>아래쪽 <b>공유</b> 단추를 누르고<br><b>홈 화면에 추가</b>를 고르세요.<br>다음부터 앱처럼 바로 열려요.</p><button class="btn green wide" data-a="ok"><b>알겠어요</b></button></div>`, () => UI.shut()); };
+if (root.PACK) return;                                                       // 다른 게임 사이트에 올리는 묶음: 홈 화면 추가·저장은 쓰지 않는다
 if (!app && ios && !/KAKAOTALK|NAVER|Instagram|FBAN|Threads/i.test(navigator.userAgent)) root.INSTALL = add;
 if (/KAKAOTALK/i.test(navigator.userAgent)) { root.INSTALL = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); }; root.INSTALL_T = '인터넷 앱으로 열기'; }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; root.INSTALL = add; }); addEventListener('appinstalled', () => { root.INSTALL = null; });
@@ -1672,7 +1674,7 @@ function one(f) {
   const o = oneS(), q = ONE.q(o.no), free = o.ok || o.t.length >= ONE.TRY; AUD.unlock(); if (free && !f) return oneEnd();
   $('#home').hidden = true; $('#hud').hidden = false; $('#sheet').hidden = $('#rival').hidden = $('#otbar').hidden = $('#ghost').hidden = true; U.shut(); const cont = run && run.one; stage.reset(); sim = ONE.sim(q[0]); sim.clockMin = () => 1079; run = { one: { q, free, show: f === 'show' }, sos: { one: 1 }, left: 1, tl: [] }; mode = 'play'; paused = false; acc = 0; arm = false; hud = {}; qd = null; stage.min = 1079;
   $('#ghost').hidden = false; $('#ghost').innerHTML = `떡 하나로 <b>${q[1]}연쇄</b> 만들기`; $('#onebar').innerHTML = `<small>오늘의<br>한 방</small>` + oneBox(o, q, free ? -1 : o.t.length); if (!cont) { aim = W / 2; AUD.music('play'); AUD.rate(1); AUD.hot(0); AUD.sfx('stamp', { d: .1 }); hit('one-start'); if (oneF && oneF.no === o.no && oneF.g.length) hint(`${oneF.n}님은 ${oneSay(oneF.g, o.no, o.no)}!`, '가루를 어디에 떨어뜨릴까요?', 6000); else hint(oneF ? `${oneF.n}님이 부른 오늘의 문제` : '가루를 어디에 떨어뜨릴까요?', '같은 떡끼리 닿으면 합쳐지며 줄줄이 이어져요', 5200); } else AUD.sfx('throw', { r: 1.3, v: .6 });
-  const r = run; setTimeout(() => { if (run === r) r.one.next = ONE.sim(q[0]); }, 60); if (f === 'show') { aim = q[3] / 20; hint('정답은 여기!', `${q[2]}연쇄까지 이어져요`, 2600); setTimeout(() => { if (run === r) drop(); }, 1300); }
+  const r = run; setTimeout(() => { if (run === r) r.one.next = ONE.sim(q[0]); }, 60); if (f === 'show') { aim = q[3] / 20; const n = ONE.run(q[0], aim); hint('정답은 여기!', n < q[2] ? `${n}연쇄로 퇴근! 최고 기록은 ${q[2]}연쇄` : `${n}연쇄까지 이어져요`, 2600); setTimeout(() => { if (run === r) drop(); }, 1300); }
 }
 function oneDrop() { const r = run.one; if (r.fly || paused) return; if (r.show && Math.abs(aim - r.q[3] / 20) > .01) aim = r.q[3] / 20; r.fly = 1; run.left = 0; const s = r.next || ONE.sim(r.q[0]); s.clockMin = sim.clockMin; sim = s; sim.drop(ONE.snap(aim)); sim.one.fly = 1; $('#hint').hidden = true; dispatch(); }
 function oneDone() {
