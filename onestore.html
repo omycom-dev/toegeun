@@ -6,7 +6,7 @@
 <meta name="description" content="18시까지 찜기가 넘치지 않게 떡을 합쳐 승진시키고 칼퇴하세요. 넘치면 떡이 굳어요. 한 판 3분, 설치도 가입도 없는 무료 웹게임입니다.">
 <meta name="theme-color" content="#2b120b"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preload" as="image" href="logo.webp?v=215ff01d"><link rel="preload" as="image" href="skins.webp?v=f040808e"><link rel="preload" as="image" href="atlas.webp?v=45efaa4f"><link rel="preload" as="image" href="scene.webp?v=288ba83c"><link rel="preload" as="font" href="bagel.woff2?v=62e7d1e3" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=85df1557">
+<link rel="stylesheet" href="game.css?v=518b706d">
 </head><body>
 <div id="game">
   <canvas id="cv" aria-label="굳기 전에 퇴근 게임 화면"></canvas>
@@ -94,9 +94,17 @@ sdk.onBackPressed(() => { try { return !!self.GAME && GAME.back() === true; } ca
 // 준비 → 불러오는 정도 → 시작. 앱의 불러오는 화면은 startGameAsync 가 끝나야 걷힌다
 const start = () => { if (!on || !H.done || go) return; go = 1; sdk.setLoadingProgress(100); const t = n => sdk.startGameAsync().then(() => { if (self.QUIET && !told) { told = 1; setTimeout(() => UI.toast('폰이 무음이라 소리를 껐어요. 설정에서 켤 수 있어요', 3400), 900); } }).catch(() => { if (n < 5) setTimeout(() => t(n + 1), 600); }); t(0); };
 H.progress = p => { H.p = p; if (on) sdk.setLoadingProgress(p); }; H.ready = () => { H.done = 1; start(); }; H.reload = () => { if (on) sdk.restart(); else location.reload(); };
-const init = n => sdk.initializeAsync().then(i => { if (i.err) return; on = 1; edge(i.safeArea); quiet(i.ringerSilent); if (H.p) sdk.setLoadingProgress(H.p); start(); }).catch(() => { if (n < 5) setTimeout(() => init(n + 1), 500); }); init(0);
+// 보상형 광고: 지면 번호(AD)가 있어야 켜진다. 번호는 ONEconsole 수익화 > 인앱 광고에서 받아 web/ad_onestore.txt 에 적는다. 비어 있으면 광고도, 광고 글자도 없다
+const AD = ''; let off = 0; const nap = t => new Promise(r => setTimeout(r, t)), pre = () => { if (H.adOn()) sdk.ads.loadRewarded({ placementId: AD }); };
+H.adOn = () => !!(AD && on && sdk.ads.isSupported('rewarded')); H.adOk = () => Date.now() > off;
+const WHY = { no_fill: '지금은 볼 수 있는 광고가 없어요. 잠시 뒤에 다시 만나요', ad_opt_out: '원스토어 설정에서 광고를 꺼 두셨어요', network_error: '인터넷 연결을 확인해 주세요', timeout: '인터넷 연결을 확인해 주세요' };
+H.ad = async say => { const id = 'tg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), r = await sdk.ads.showRewardedAsync({ placementId: AD, requestId: id }); setTimeout(pre, 1500);
+  if (r.status === 'dismissed') return { ok: 0, why: '끝까지 보면 받을 수 있어요' }; if (r.status !== 'rewarded') { if (/no_fill|opt_out|invalid|not_supported|rate/.test(r.reason || '')) off = Date.now() + 6e5; return { ok: 0, why: WHY[r.reason] }; }
+  // 'rewarded' 는 봤다는 신호일 뿐이라 앱에 한 번 더 묻는다. 12초가 지나도 답이 없으면 본 것으로 친다(돈이 걸린 보상이 아니다)
+  if (sdk.ads.isSupported('getRewardStatus')) { say('보상을 확인하고 있어요'); for (let i = 0; i < 7; i++) { const q = await sdk.ads.getRewardStatusAsync(id); if (q.status !== 'not_received') break; await nap(1800); } } return { ok: 1 }; };
+const init = n => sdk.initializeAsync().then(i => { if (i.err) return; on = 1; edge(i.safeArea); quiet(i.ringerSilent); if (H.p) sdk.setLoadingProgress(H.p); start(); setTimeout(pre, 2500); }).catch(() => { if (n < 5) setTimeout(() => init(n + 1), 500); }); init(0);
 // 바깥 주소(유튜브 멘탈가루)는 앱이 열어 준다. 앱이 막으면 주소를 복사해 준다
 addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="http"]'); if (!a || !on) return; e.preventDefault(); sdk.openDeeplink(a.href).catch(async () => UI.toast(await NET.copy(a.href) ? '주소를 복사했어요. 인터넷 앱에 붙여 넣으면 열려요' : "유튜브에서 '멘탈가루'를 찾아 주세요", 3600)); }, true);
 </script>
-<script defer src="game.js?v=bf6937d2"></script>
+<script defer src="game.js?v=55efb924"></script>
 </body></html>
