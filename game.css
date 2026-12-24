@@ -1,5 +1,5 @@
 /* 굳기 전에 퇴근 — 화면 꾸미기 */
-@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2?v=a1a30104) format("woff2");font-display:block}
+@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2?v=f302c882) format("woff2");font-display:block}
 @font-face{font-family:"Jua";src:url(jua.woff2?v=f376e5f8) format("woff2");font-display:block}
 :root{color-scheme:light;--cream:#fff3dd;--paper:#fffaf0;--soy:#3a1a10;--ink:#43221a;--mute:#8d6a58;--red:#ff4a3d;--red2:#c81f22;--gold:#ffc62e;--gold2:#dd8a08;--green:#43c46e;--green2:#1d8a48;--blue:#3b8bff;--blue2:#1b57c4;--line:#eed9bb;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
