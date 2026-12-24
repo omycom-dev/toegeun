@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="퇴근"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="canonical" href="https://omycom-dev.github.io/toegeun/">
-<link rel="preload" as="image" href="logo.webp?v=215ff01d"><link rel="preload" as="image" href="skins.webp?v=f040808e"><link rel="preload" as="image" href="atlas.webp?v=d64371f3"><link rel="preload" as="image" href="scene.webp?v=288ba83c"><link rel="preload" as="font" href="bagel.woff2?v=a7701e94" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=6277a7f1">
+<link rel="preload" as="image" href="logo.webp?v=215ff01d"><link rel="preload" as="image" href="skins.webp?v=f040808e"><link rel="preload" as="image" href="atlas.webp?v=45efaa4f"><link rel="preload" as="image" href="scene.webp?v=288ba83c"><link rel="preload" as="font" href="bagel.woff2?v=62e7d1e3" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=85df1557">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "굳기 전에 퇴근", "alternateName": "Go Home Before You Harden", "url": "https://omycom-dev.github.io/toegeun/", "image": "https://omycom-dev.github.io/toegeun/og.jpg", "description": "18시까지 찜기가 넘치지 않게 떡을 합쳐 승진시키고 칼퇴하세요. 넘치면 떡이 굳어요. 한 판 3분, 설치도 가입도 없는 무료 웹게임입니다.", "genre": ["퍼즐", "머지 게임", "캐주얼"], "gamePlatform": ["모바일 웹", "PC 웹"], "applicationCategory": "Game", "operatingSystem": "Web", "playMode": "SinglePlayer", "inLanguage": "ko", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "author": {"@type": "Organization", "name": "멘탈상사", "url": "https://www.youtube.com/channel/UCbnM8t1eHfV75To4cjeHWyQ"}}</script>
 </head><body>
 <aside id="qr" class="on"><img alt="핸드폰으로 여는 QR 코드" src="qr.svg?v=f5b63f0d"><b>핸드폰으로 하기</b><small>카메라로 비추면 바로 열려요</small></aside>
@@ -26,7 +26,7 @@
   <section id="hud" hidden>
     <div class="top">
       <button id="bpause" class="rnd" aria-label="잠시 멈춤"><b></b><b></b></button>
-      <div class="clock"><span id="clk">09:00</span><div class="day"><i id="dayf"></i><em style="left:33.3%"></em><em style="left:66.6%"></em><em style="left:93%"></em></div></div>
+      <div class="clock"><span id="clk">09:00</span><div id="goals" hidden><span id="g1"></span><span id="g2"></span></div><div class="day"><i id="dayf"></i><em style="left:33.3%"></em><em style="left:66.6%"></em><em style="left:93%"></em><s id="lastm" hidden></s></div></div>
       <div class="sc"><span id="score">0</span><small><i class="ic" data-i="i_bean"></i><span id="coins">0</span></small></div>
     </div>
     <div id="xpw"><i id="xpf"></i></div>
@@ -52,24 +52,24 @@
       <button id="bset" class="rnd gear" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M12 8.2A3.8 3.8 0 1 0 12 15.8 3.8 3.8 0 0 0 12 8.2Zm9.4 5.2-2.1-1.2v-.4l2.1-1.2-2-3.5-2.3.9-.4-.2L16.300 5h-4L11.900 7.800l-.4.2-2.300-.9-2 3.500 2.100 1.200v.4l-2.100 1.200 2 3.500 2.300-.9.4.2.4 2.800h4l.4-2.800.4-.2 2.300.9Z"/></svg></button>
     </header>
     <img id="logo" alt="굳기 전에 퇴근" src="logo.webp?v=215ff01d">
-    <button id="stock" data-go="stock">
-      <div class="r1"><span id="grade">동네 방앗간</span><span id="dday"></span></div>
-      <div class="r2"><b id="price">1,000원</b><em id="chg">▲ 0.0%</em></div>
-      <canvas id="chart" width="640" height="150"></canvas>
-      <div class="r3"><div class="pg"><i id="gpf"></i></div><small id="gpt"></small></div>
-    </button>
+    <div id="week">
+      <div class="wh"><span id="wkno">1주차</span><b id="wktag"></b><em id="wkst"></em></div>
+      <div id="wdays"></div>
+      <button id="stock" data-go="stock"><span id="grade">동네 방앗간</span><b id="price">1,000원</b><em id="chg">▲ 0.0%</em><i class="pg"><i id="gpf"></i></i><small id="gpt"></small></button>
+      <button id="bskip" hidden></button>
+    </div>
     <div class="side">
       <button data-go="pass"><i class="ic" data-i="i_id"></i><span>사원증</span><u id="npass" hidden></u></button>
       <button data-go="attend"><i class="ic" data-i="i_calendar"></i><span>출근 도장</span><u id="natt" hidden></u></button>
       <button data-go="quest"><i class="ic" data-i="i_book"></i><span>오늘 업무</span><u id="nquest" hidden></u></button>
       <button data-go="gift"><i class="ic" data-i="i_gift"></i><span>떡 돌리기</span></button>
-      <button data-go="show"><i class="ic" data-i="i_tv"></i><span>멘탈가루</span><u id="nshow" hidden></u><em id="epb" hidden></em></button>
+      <button id="btv" data-go="show"><span class="tvs"><img id="tvimg" alt=""><i></i></span><span>멘탈가루 TV</span><u id="nshow" hidden></u><em id="epb" hidden></em></button>
     </div>
     <button id="bone" class="btn gold" hidden><b>오늘의 한 방</b><small id="onesub"></small></button>
     <div id="nep" hidden>오늘의 넵 <b>0</b></div>
     <div class="go">
       <button id="bdaily" class="btn blue sm"><b>오늘의 출근</b><small id="drule"></small></button>
-      <button id="bgo" class="btn red big"><b>출근하기</b><small id="gosub">09:00 → 18:00 칼퇴 도전</small></button>
+      <button id="bgo" class="btn red big"><b id="gomain">월요일 출근</b><small id="gosub">18시 칼퇴 도전</small></button>
       <button id="bduel" class="btn green sm"><b>대결</b><small>업무 떠넘기기</small></button>
     </div>
     <nav>
@@ -87,5 +87,5 @@
 </div>
 
 <noscript><p style="color:#fff;padding:40px;text-align:center">굳기 전에 퇴근은 떡을 합쳐 승진시키는 무료 웹게임입니다. 자바스크립트를 켜면 바로 할 수 있어요. <a style="color:#ffd84a" href="about.html">게임 소개 보기</a></p></noscript>
-<script src="game.js?v=ee7acdca"></script>
+<script src="game.js?v=bf6937d2"></script>
 </body></html>
