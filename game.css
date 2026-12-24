@@ -162,3 +162,10 @@ table.od{width:100%;border-collapse:collapse;font-size:14px;background:#fff;bord
 /* 다른 사이트 안의 낮은 틀(높이 600 이하): 첫 화면 겹침 풀기 */
 @media(max-height:600px){#chart{display:none}.side{top:calc(var(--st) + 56px + min(31.4cqw,16.2cqh) + 94px)}.go{bottom:calc(var(--sb) + 74px)}#bone{bottom:calc(var(--sb) + 158px)}#epb,#nep{display:none!important}}
 @media(max-height:600px) and (min-aspect-ratio:3/4){#hud.one .clock::after{content:"마지막 떡 하나";font-size:12px;right:12px}#hud.one #clk{font-size:20px}}
+/* 홈 화면에 추가 단추 */
+#home header .inst{margin-left:auto;background:linear-gradient(#ffd866,#e8981a);box-shadow:inset 0 2px 0 #ffffff80,inset 0 -3px 0 #0003,0 3px 0 #1d0a05,0 0 0 2px #fff3cf99}
+#home header .inst[hidden]{display:none}
+#home header .inst svg{width:25px;fill:#5b2a12}
+#home header .inst:not([hidden])+.gear{margin-left:0}
+#home header .cur b{white-space:nowrap}
+@media (max-width:380px){#home header:has(.inst:not([hidden])) .cur{padding:0 7px 0 4px;gap:3px}#home header:has(.inst:not([hidden])) .cur b{font-size:14px}#home header:has(.inst:not([hidden])) .cur .ic{font-size:23px}#home header:has(.inst:not([hidden])) .cur u{width:19px;height:19px;line-height:17px;font-size:16px;margin-right:-3px}#home header:has(.inst:not([hidden])){gap:6px}#home header:has(.inst:not([hidden])) .rnd{flex:none;width:38px;height:38px}}

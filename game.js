@@ -1506,11 +1506,11 @@ try { const n = Math.floor((Date.now() + 9 * 36e5) / 864e5), f = +localStorage.g
 let sec = 0; const tm = setInterval(() => { if (document.hidden) return; if (++sec === 180) { root.HIT('min3'); clearInterval(tm); } }, 1000);
 // 홈 화면에 추가
 let ev = null; const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
-const add = () => { if (ev) { ev.prompt(); ev.userChoice.then(c => { if (c.outcome === 'accepted') { root.HIT('install'); root.INSTALL = null; } ev = null; }); } else if (ios) UI.modal(`<div class="box"><h2>홈 화면에 추가</h2><p>아래쪽 <b>공유</b> 단추를 누르고<br><b>홈 화면에 추가</b>를 고르세요.<br>다음부터 앱처럼 바로 열려요.</p><button class="btn green wide" data-a="ok"><b>알겠어요</b></button></div>`, () => UI.shut()); };
+const add = () => { if (ev) { ev.prompt(); ev.userChoice.then(c => { if (c.outcome === 'accepted') { root.HIT('install'); root.INSTALL = null; root.INST && root.INST(); } ev = null; }); } else if (ios) UI.modal(`<div class="box"><h2>홈 화면에 추가</h2><p>아래쪽 <b>공유</b> 단추를 누르고<br><b>홈 화면에 추가</b>를 고르세요.<br>다음부터 앱처럼 바로 열려요.</p><button class="btn green wide" data-a="ok"><b>알겠어요</b></button></div>`, () => UI.shut()); };
 if (root.PACK) return;                                                       // 다른 게임 사이트에 올리는 묶음: 홈 화면 추가·저장은 쓰지 않는다
 if (!app && ios && !/KAKAOTALK|NAVER|Instagram|FBAN|Threads/i.test(navigator.userAgent)) root.INSTALL = add;
 if (/KAKAOTALK/i.test(navigator.userAgent)) { root.INSTALL = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); }; root.INSTALL_T = '인터넷 앱으로 열기'; }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; root.INSTALL = add; }); addEventListener('appinstalled', () => { root.INSTALL = null; });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; root.INSTALL = add; root.INST && root.INST(); }); addEventListener('appinstalled', () => { root.INSTALL = null; root.INST && root.INST(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })(self);
 
@@ -1543,7 +1543,9 @@ function size() {
 }
 // ── 첫 화면: 찜기 안 떡을 톡톡 건드릴 수 있다 ──
 function newToy() { toy = new Sim({ mode: 'sos', seed: 7 }); toy.toy = 1; toy.s.grace = 1e9; const S = M.get(), ht = HEROES[S.hero].tier, L = ($('#game').clientHeight < $('#game').clientWidth * 2.12 ? [8, 7, 3, 2, ht] : [8, 7, 9, 5, 3, 4, 2, 1, ht]).filter((t, i, a) => a.indexOf(t) === i); L.forEach((t, i) => { const b = toy._body(t, 1.8 + (i * 3.3) % 6.8, 2 + i * 2.1, 0); b.age = 2; }); for (let i = 0; i < 260; i++) { toy._merge = []; toy._phys(); for (const b of toy.bodies) b.dead = false; } toy.queue = [1, 1, 1, 1]; }
-function home() { mode = 'home'; sim = null; run = null; paused = false; $('#hud').hidden = true; $('#home').hidden = false; $('#rival').hidden = $('#ghost').hidden = $('#otbar').hidden = $('#hint').hidden = true; U.shut(); stage.reset(); newToy(); U.home(); oneHome(); AUD.music('menu'); AUD.rate(1); const t = new Date(), m = t.getHours() * 60 + t.getMinutes(); stage.menuMin = m < 360 ? 1440 + m / 3 : m < 540 ? 540 : m; }
+// 홈 화면에 추가: 한 번이라도 해 본 사람에게만 첫 화면 단추를 보여 준다
+self.INST = () => { const S = M.get(); $('#binst').hidden = !self.INSTALL || !!self.INSTALL_T || !(S.runs || S.one && S.one.t.length); };
+function home() { mode = 'home'; sim = null; run = null; paused = false; $('#hud').hidden = true; $('#home').hidden = false; $('#rival').hidden = $('#ghost').hidden = $('#otbar').hidden = $('#hint').hidden = true; U.shut(); stage.reset(); newToy(); U.home(); oneHome(); self.INST(); AUD.music('menu'); AUD.rate(1); const t = new Date(), m = t.getHours() * 60 + t.getMinutes(); stage.menuMin = m < 360 ? 1440 + m / 3 : m < 540 ? 540 : m; }
 // ── 하던 판 이어하기 ──
 const RK = 'tteoksang-run'; let sv = 0;
 function keep(force) { if (!sim || !run || run.duel || run.sos || run.done || sim.over || mode !== 'play') return; const t = performance.now(); if (!force && t - sv < 2500) return; sv = t; try { localStorage.setItem(RK, JSON.stringify({ at: Date.now(), d: M.today(), run: { mode: run.mode, tl: run.tl, dg: run.dg, daily: run.daily, vs: run.vs, revived: run.revived, re: run.re, rule: run.rule, seed: run.seed, bestTier: run.bestTier, tut: run.tut, step: run.step, six: run.six }, sim: sim.dump() })); } catch (e) { } }
@@ -1724,7 +1726,7 @@ function input() {
   addEventListener('keydown', e => { if (mode !== 'play' || paused) return; if (e.key === 'ArrowLeft') aim = clamp(aim - .5, 0, W); else if (e.key === 'ArrowRight') aim = clamp(aim + .5, 0, W); else if (e.key === ' ') { e.preventDefault(); drop(); } });
   addEventListener('contextmenu', e => { if (!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); }); addEventListener('pagehide', () => keep(1)); $('#bhero').onclick = () => { AUD.unlock(); if (mode !== 'play' || paused || !sim) return; if (sim.useHero()) dispatch(); else U.toast('떡을 합치면 기술이 차올라요'); };
   $('#bstamp').onclick = () => { if (mode !== 'play' || paused || !sim) return; if (sim.stamps < 1) return U.toast('승진 도장이 없어요'); arm = !arm; AUD.sfx('click'); if (arm) hint('승진시킬 떡을 눌러 주세요', '굳은 떡에 찍으면 깨져요', 4000); };
-  $('#bhome').onclick = () => { if (sim && sim.overtime && !sim.over) { sim.goHome(); dispatch(); } }; $('#bpause').onclick = pause; $('#bgo').onclick = () => start(); $('#bdaily').onclick = daily; $('#bone').onclick = () => { AUD.unlock(); AUD.sfx('click'); one(); }; $('#bduel').onclick = () => { AUD.unlock(); AUD.sfx('click'); duelMenu(); }; $('#bset').onclick = () => U.go('set');
+  $('#bhome').onclick = () => { if (sim && sim.overtime && !sim.over) { sim.goHome(); dispatch(); } }; $('#bpause').onclick = pause; $('#bgo').onclick = () => start(); $('#bdaily').onclick = daily; $('#bone').onclick = () => { AUD.unlock(); AUD.sfx('click'); one(); }; $('#bduel').onclick = () => { AUD.unlock(); AUD.sfx('click'); duelMenu(); }; $('#bset').onclick = () => U.go('set'); $('#binst').onclick = () => { AUD.unlock(); AUD.sfx('click'); if (self.INSTALL) self.INSTALL(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) keep(1); if (document.hidden && mode === 'play' && !paused && !run.duel && $('#modal').hidden) pause(); });
 }
 let nt = 0; function nepPill(n) { const e = $('#nep'); e.querySelector('b').textContent = n; e.hidden = false; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); clearTimeout(nt); nt = setTimeout(() => { e.hidden = true; M.save(); }, 2600); }
