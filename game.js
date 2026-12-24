@@ -1493,14 +1493,16 @@ root.CARD = C;
 // 새 주소 전용: 홈 화면에 추가 · 빠르게 다시 열기 · 몇 번 했는지 숫자 세기(이름이나 기록은 보내지 않음)
 (function (root) {
 'use strict';
-const bot = navigator.webdriver || /^(localhost|127\.)/.test(location.hostname) || /bot|crawl|spider|preview/i.test(navigator.userAgent), day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10).replace(/-/g, '');
-root.HIT = k => { if (bot) return; k = String(k).replace(/[^a-z0-9-]/g, '').slice(0, 24); for (const n of [k, k + '-' + day]) fetch('https://abacus.jasoncameron.dev/hit/toegeun-game/' + n, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, cache: 'no-store' }).catch(() => {}); };
-root.COUNT = k => fetch('https://abacus.jasoncameron.dev/get/toegeun-game/' + k, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(r => r.ok ? r.json() : { value: 0 }).then(j => +j.value || 0).catch(() => 0);
+// 시험할 때는 주소에 ?s=test 를 붙인다: 그 기기는 그 뒤로 세지 않는다
+let mute = 0; try { if (/[?&]s=test\b/.test(location.search)) localStorage.setItem('mute', '1'); mute = +localStorage.getItem('mute') || 0; } catch (e) { }
+const bot = mute || navigator.webdriver || /^(localhost|127\.)/.test(location.hostname) || /bot|crawl|spider|preview/i.test(navigator.userAgent), day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10).replace(/-/g, '');
+root.HIT = k => { if (bot) return; k = String(k).replace(/[^a-z0-9-]/g, '').slice(0, 24); for (const n of [k, k + '-' + day]) fetch('https://abacus.jasoncameron.dev/hit/toegeun-live/' + n, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, cache: 'no-store' }).catch(() => {}); };
+root.COUNT = k => fetch('https://abacus.jasoncameron.dev/get/toegeun-live/' + k, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).then(r => r.ok ? r.json() : { value: 0 }).then(j => +j.value || 0).catch(() => 0);
 let seen = 0; try { seen = sessionStorage.getItem('hit') ? 1 : 0; sessionStorage.setItem('hit', '1'); } catch (e) { }
 if (!seen) { root.HIT('open'); const s = new URLSearchParams(location.search).get('s') || (/youtube|youtu\.be/.test(document.referrer) ? 'yt' : /threads|instagram/.test(document.referrer) ? 'th' : /google|naver|daum|bing/.test(document.referrer) ? 'search' : document.referrer && !document.referrer.includes(location.host) ? 'site' : 'direct'); root.HIT('from-' + s.toLowerCase()); let old = 0; try { old = localStorage.getItem('been'); localStorage.setItem('been', '1'); } catch (e) { } if (!old) root.HIT('new'); }
 // 다음 날 다시 왔는지(이 폰에만 날짜를 적어 두고 횟수만 센다) · 3분 넘게 놀았는지
 try { const n = Math.floor((Date.now() + 9 * 36e5) / 864e5), f = +localStorage.getItem('d0') || 0, l = +localStorage.getItem('d1') || 0; if (!f) localStorage.setItem('d0', n); if (l !== n) { localStorage.setItem('d1', n); root.HIT('day'); if (f && f < n) root.HIT('back'); if (f && f === n - 1) root.HIT('back1'); } } catch (e) { }
-let sec = 0; const tm = setInterval(() => { if (document.hidden) return; if (++sec === 180) { root.HIT('m3'); clearInterval(tm); } }, 1000);
+let sec = 0; const tm = setInterval(() => { if (document.hidden) return; if (++sec === 180) { root.HIT('min3'); clearInterval(tm); } }, 1000);
 // 홈 화면에 추가
 let ev = null; const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
 const add = () => { if (ev) { ev.prompt(); ev.userChoice.then(c => { if (c.outcome === 'accepted') { root.HIT('install'); root.INSTALL = null; } ev = null; }); } else if (ios) UI.modal(`<div class="box"><h2>홈 화면에 추가</h2><p>아래쪽 <b>공유</b> 단추를 누르고<br><b>홈 화면에 추가</b>를 고르세요.<br>다음부터 앱처럼 바로 열려요.</p><button class="btn green wide" data-a="ok"><b>알겠어요</b></button></div>`, () => UI.shut()); };
