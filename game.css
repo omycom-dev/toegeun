@@ -1,5 +1,5 @@
 /* 굳기 전에 퇴근 — 화면 꾸미기 */
-@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2?v=f302c882) format("woff2");font-display:block}
+@font-face{font-family:"Bagel Fat One";src:url(bagel.woff2?v=8d430243) format("woff2");font-display:block}
 @font-face{font-family:"Jua";src:url(jua.woff2?v=f376e5f8) format("woff2");font-display:block}
 :root{color-scheme:light;--cream:#fff3dd;--paper:#fffaf0;--soy:#3a1a10;--ink:#43221a;--mute:#8d6a58;--red:#ff4a3d;--red2:#c81f22;--gold:#ffc62e;--gold2:#dd8a08;--green:#43c46e;--green2:#1d8a48;--blue:#3b8bff;--blue2:#1b57c4;--line:#eed9bb;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -146,3 +146,13 @@ table.od{width:100%;border-collapse:collapse;font-size:14px;background:#fff;bord
 .btn.sm{margin-top:9px;padding-top:7px;padding-bottom:10px}.btn.sm b{font-size:16px}
 .brag{max-height:100%;overflow:auto}#bragi{width:min(72%,280px);aspect-ratio:4/5;margin:0 auto 12px;border-radius:18px;background:#f0dfc6;overflow:hidden;box-shadow:0 8px 18px rgba(80,20,0,.28)}#bragi img{width:100%;height:100%;display:block;animation:brg .42s cubic-bezier(.2,1.6,.4,1)}@keyframes brg{from{transform:scale(1.35) rotate(-5deg);opacity:0}}
 #ad .hs img{width:190px;border-radius:20px;display:block;margin:0 auto 14px;box-shadow:0 10px 30px #000}#ad .hs b{max-width:290px;font-size:22px;line-height:1.25;margin:0 auto}#ad .hs p{margin:6px 0 0;color:#ffd9a8}
+
+/* 오늘의 한 방 */
+#bone{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 190px);padding:7px 20px 11px;display:flex;align-items:center;gap:9px;white-space:nowrap;flex-direction:row}#bone[hidden]{display:none}#bone b{font-size:17px}#bone small{font-size:13px;margin:0;opacity:1}
+#onebar{position:absolute;left:12px;right:12px;bottom:calc(var(--sb) + 10px);display:flex;gap:7px;justify-content:center;align-items:center;background:#2b120be0;border-radius:18px;padding:9px 12px}#onebar[hidden]{display:none}#onebar small{font-size:13px;color:#ffe9b8;line-height:1.25;text-align:center;flex:0 0 58px}
+#onebar i,.ob i{white-space:nowrap;word-break:keep-all;line-height:1;font:normal 20px "Bagel Fat One",sans-serif;color:#fff;border-radius:12px;background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff38;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:0;padding:0;min-width:0}#onebar i{flex:1 1 0;max-width:56px;height:44px}#onebar i.now{box-shadow:inset 0 0 0 3px #ffc62e;color:#ffc62e;animation:pop .3s}
+.ob{display:flex;gap:7px;justify-content:center;margin:11px 0 8px}.ob i{width:46px;height:46px;color:#b79f86;background:#efe2cb;box-shadow:none}
+#onebar i.g0,.ob i.g0{background:#e0453a;color:#fff;box-shadow:none}#onebar i.g1,.ob i.g1{background:#ee7f27;color:#fff;box-shadow:none}#onebar i.g2,.ob i.g2{background:#e2ad10;color:#fff;box-shadow:none}#onebar i.g3,.ob i.g3{background:#27a45a;color:#fff;box-shadow:none}
+#hud.one .bot,#hud.one .sc,#hud.one #xpw,#hud.one .day,#hud.one #rival{display:none}#hud.one .clock::after{content:'퇴근 1분 전 · 마지막 떡 하나';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:14px;color:#ffe9b8}#hud.one .clock{display:flex;align-items:center}#hud.one #ghost{left:50%;transform:translateX(-50%);top:calc(var(--st) + 70px);font-size:15px;white-space:nowrap}#hud.one #ghost b{font-size:17px}#hud.one #hint{top:calc(var(--st) + 118px)}
+@media(max-width:350px){#hud.one .clock::after{font-size:11.5px;right:10px}#hud.one #clk{font-size:20px}}
+@media(max-height:700px){#bone{bottom:calc(var(--sb) + 167px);padding:5px 16px 9px}#bone b{font-size:15px}#bone small{font-size:12px}}
