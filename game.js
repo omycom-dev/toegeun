@@ -1560,7 +1560,7 @@ function targets(s, t, x) {
 function spot(s, high, red) {
   const c = s.cur, wild = c === 13, t = wild ? 3 : c, r = R[t]; let best = null;
   for (let i = 0; i <= 60; i++) {
-    const x = r + (W - 2 * r) * i / 60; let y = r, h = null; for (const b of s.bodies) { const dx = b.x - x, q = b.rr + r; if (Math.abs(dx) < q) { const yy = b.y + Math.sqrt(q * q - dx * dx); if (yy > y) { y = yy; h = b; } } } if (!h || h.kind !== 0 || h.t > 10 || !(wild || h.t === t) || (!high && red && red.some(q => q.n === 1 && Math.abs(q.x - x) < 1.9))) continue;   // 한가할 때는 곧 돌떡이 떨어질 줄을 권하지 않는다
+    const x = r + (W - 2 * r) * i / 60; let y = r, h = null; for (const b of s.bodies) { const dx = b.x - x, q = b.rr + r; if (Math.abs(dx) < q) { const yy = b.y + Math.sqrt(q * q - dx * dx); if (yy > y) { y = yy; h = b; } } } if (!h || h.kind !== 0 || h.t > 10 || !(wild || h.t === t) || (!high && red && red.some(q => q.n === 1 && (Math.abs(q.x - x) < 1.9 || Math.abs(q.x - h.x) < 1.6)))) continue;   // 한가할 때는 곧 돌떡이 떨어질 줄을 권하지 않는다
     let v = (high ? h.y * 1.4 : 0) - Math.abs(h.x - x) * 3; for (const b of s.bodies) if (b !== h && b.kind === 0 && b.t === h.t + 1 && sq(b.x - h.x) + sq(b.y - h.y) < sq(b.rr + h.rr + .9)) v += 5; if (!best || v > best.v) best = { v, x, y, id: h.id };
   }
   return best;
@@ -1986,9 +1986,9 @@ function dispatch() {
   for (const e of L) {
     if (!(e.k === 'home' && run && run.six && !sim.overtime)) stage.on(e, sim); if (run && run.tut) tutor(e); if (run && !run.sos) { GUIDE.on(e, sim); if (e.k === 'spawn') meet(e); }
     switch (e.k) {
-      case 'drop': if (run.gung && !run.gd) { const L = run.dq || (run.dq = []); L.push({ x: e.x, t: sim.now, m: 0 }); $('#ghost').innerHTML = `내 유형까지 <b>${Math.max(0, TYPE.N - L.length)}</b>개`; if (L.length === 5) hint('벌써 본성이 보이기 시작…', '', 1500, 'sm'); } break; case 'merge': if (run.gung && !run.gd && run.dq && run.dq.length) { const q = run.dq[run.dq.length - 1]; if (sim.now - q.t < 1.1) q.m = 1; } break;
+      case 'drop': if (run.gung && !run.gd) { const L = run.dq || (run.dq = []); L.push({ x: e.x, t: sim.now, m: 0 }); $('#ghost').innerHTML = `내 유형까지 <b>${Math.max(0, TYPE.N - L.length)}</b>개`; if (L.length === 5) hint('벌써 본성이 보이기 시작…', '', 1500, 'sm'); } break; case 'jackpot': run.jk = performance.now(); break; case 'merge': if (e.t >= 5 || e.combo >= 2) run.mg = performance.now(); if (run.gung && !run.gd && run.dq && run.dq.length) { const q = run.dq[run.dq.length - 1]; if (sim.now - q.t < 1.1) q.m = 1; } break;
       case 'coin': $('#coins').classList.remove('pop'); void $('#coins').offsetWidth; $('#coins').classList.add('pop'); break;
-      case 'perk': if (run.tut && !run.p1) { run.p1 = 1; sim.choose('coffee'); hint('복지 도착! 공격이 빨라져요', '', 2200, '', 3); AUD.sfx('pick'); break; } if (run.tut && !run.p2) { run.p2 = 1; sim.pending = sim.pending.slice(0, 2); } setTimeout(() => perk(e), e.boss ? 900 : 260); break;
+      case 'perk': if (run.tut && !run.p1) { run.p1 = 1; sim.choose('coffee'); hint('복지 도착! 공격이 빨라져요', '', 2200, '', 3); AUD.sfx('pick'); break; } if (run.tut && !run.p2) { run.p2 = 1; sim.pending = sim.pending.slice(0, 2); } { const w = performance.now(), n = (k, ms) => w - (run[k] || -1e9) < ms; setTimeout(() => perk(e), e.boss ? 900 : run.duel ? 260 : n('jk', 900) ? 1250 : n('mg', 650) ? 850 : 260); } break;   // 큰 떡을 합친 순간이면 효과를 다 보여 준 뒤에 카드를 띄운다
       case 'parry': M.get().par++; break; case 'windup': if (M.get().par < 2 && !run.duel && (run.wt = (run.wt || 0) + 1) < 3) hint('보스가 돌떡을 들면 2연쇄!', '되받아쳐서 보스를 때려요', 3000, '', 4); break;
       case 'sixpm': run.six = 1; if (D() && !run.wr) run.wr = M.weekEnd(sim, run.wd, 1); stage.title('18:00!!', '굳기 전에 퇴근!', 1.5, [255, 150, 90]); stage.on({ k: 'home' }, sim); setTimeout(six, 1500); keep(1); break; case 'hour': run.tl[e.h - 10] = sim.score; break;
       case 'overtime': $('#otbar').hidden = false; break; case 'home': leave(); break; case 'full': unkeep(); if (run.duel && run.won === undefined) run.won = 0; setTimeout(() => end(false), 1950); break; case 'timeup': end(true); break;
@@ -1998,10 +1998,10 @@ function dispatch() {
   }
 }
 // ── 복지 카드 ──
-function perk(e) {
-  if (!sim || !sim.pending) return; AUD.duck(.45, 9e3); AUD.sfx('card'); const own = Object.entries(sim.perks).map(([k]) => ic(k === 'stamp' ? 'i_stamp' : 'p_' + k)).join(''), RN = ['일반', '희귀', '전설'];
+function perk(e, again) {
+  if (!sim || !sim.pending) return; if (!again && (paused || !$('#modal').hidden)) { const me = sim; setTimeout(() => { if (sim === me) perk(e); }, 250); return; } AUD.duck(.45, 9e3); AUD.sfx('card'); const own = Object.entries(sim.perks).map(([k]) => ic(k === 'stamp' ? 'i_stamp' : 'p_' + k)).join(''), RN = ['일반', '희귀', '전설'];
   U.modal(`<h2>${e.boss ? '보스 처치 보상!' : '사내 복지 도착!'}</h2><p>하나를 고르세요</p><div class="cards">${sim.pending.map((k, i) => { const p = PERKS[k], l = sim.perks[k] || 0; return `<button class="pk k${p.r}" data-a="${k}" style="animation-delay:${i * .07}s${p.r === 2 ? ',0s' : ''}">${ic(k === 'stamp' ? 'i_stamp' : 'p_' + k)}<span><b>${p.name}${p.max > 1 ? `<span class="lv">${Array.from({ length: p.max }, (_, j) => `<i class="${j <= l ? 'a' : ''}"></i>`).join('')}</span>` : ''}</b><p>${p.txt}</p></span><em>${RN[p.r]}</em></button>`; }).join('')}</div>${run.re || sim.pending.length < 3 ? '' : `<button class="btn purple row" data-a="re" style="margin-top:16px;padding:9px 18px 13px">${ic('i_reroll')}<b style="font-size:16px">다시 뽑기</b><small>${self.FREE ? '한 번 공짜' : '광고'}</small></button>`}<div class="own">${own}</div>`, k => {
-    if (k === 're') { U.ad('복지 카드 다시 뽑기', () => { run.re = 1; sim.reroll(); sim.ev = sim.ev.filter(x => x.k !== 'perk'); perk(e); }); return; } sim.choose(k); U.shut(); AUD.sfx('pick'); AUD.duck(1, .1); stage.confetti(18, stage.w / 2, stage.h * .5); if (PERKS[k].r === 2) stage.kick(.4);
+    if (k === 're') { U.ad('복지 카드 다시 뽑기', () => { run.re = 1; sim.reroll(); sim.ev = sim.ev.filter(x => x.k !== 'perk'); perk(e, 1); }); return; } sim.choose(k); U.shut(); AUD.sfx('pick'); AUD.duck(1, .1); stage.confetti(18, stage.w / 2, stage.h * .5); if (PERKS[k].r === 2) stage.kick(.4);
   });
   if (e.boss) stage.confetti(40);
 }

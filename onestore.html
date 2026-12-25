@@ -110,5 +110,5 @@ const init = n => sdk.initializeAsync().then(i => { if (i.err) return; on = 1; e
 // 바깥 주소(유튜브 멘탈가루)는 앱이 열어 준다. 앱이 막으면 주소를 복사해 준다
 addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="http"]'); if (!a || !on) return; e.preventDefault(); sdk.openDeeplink(a.href).catch(async () => UI.toast(await NET.copy(a.href) ? '주소를 복사했어요. 인터넷 앱에 붙여 넣으면 열려요' : "유튜브에서 '멘탈가루'를 찾아 주세요", 3600)); }, true);
 </script>
-<script defer src="game.js?v=0ed25414"></script>
+<script defer src="game.js?v=c08f3b4e"></script>
 </body></html>
