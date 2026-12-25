@@ -830,7 +830,7 @@ class Stage {
     const m = this.lm; if (!n || e.t < 3 || !m || m.t !== e.t) return; const k = this.T.find(q => q.rank && q.id === m.id && q.t < .1); if (k) { k.sub = this.gd.pow[e.t][0]; k.l = 1.25; }
   }
   count(f) { const q = this.tl; if (!q || this.time - q.at > 1.3 || !f.lk || f.lk.startsWith('work') || f.lk === 'burn') return; q.n++; q.eff = ''; this.sum((q.c > 2 ? q.c + '연쇄! ' : '') + `업무 ${q.n}건 처리!`, .56 + Math.min(.3, q.n * .05)); }
-  sum(s, z) { if (this.gd && this.gd.over) return; for (const q of this.T) if (q.tl) q.t = q.l; const r = this.t.get(s, ST.sum), m = .93 * this.w / (r.pw * this.u / 46); this.text(s, ST.sum, this.w / 2, this.Y(H * .90), { z: Math.min(z, m), l: 1.25, vy: -.3 * this.u, tl: 1 }); }
+  sum(s, z) { if (this.gd && this.gd.over) return; for (const q of this.T) if (q.tl) q.t = q.l; const r = this.t.get(s, ST.sum), m = .87 * this.w / (r.pw * this.u / 46); this.text(s, ST.sum, this.w / 2, this.Y(H * .90), { z: Math.min(z, m), l: 1.25, vy: -.3 * this.u, tl: 1 }); }
   sigh() { for (const v of this.V.values()) { v.ex = 'happy'; v.et = 1.3; v.ax = 0; v.ay = 1; v.sv += 3; } this.puff(this.w / 2, this.Y(H * .9), 9, [255, 255, 255], 1.6, .5); this.ring(this.w / 2, this.Y(H * .9), 5 * this.u, [150, 245, 170]); }
   near(sim, x, y) { let m = null, bd = 9; for (const b of sim.bodies) { const d = (b.x - x) * (b.x - x) + (b.y + b.r * .7 - y) * (b.y + b.r * .7 - y); if (d < bd) { bd = d; m = b; } } return m && this.v(m.id); }
   cast(e, sim) {

@@ -1,5 +1,5 @@
 // 한 번 열면 다음부터 바로 열리게: 그림·소리는 저장해 두고, 화면과 편성표는 늘 새것을 먼저 본다
-const V = 'toegeun-08224701', CORE = ["./", "game.css?v=5088d1a1", "game.js?v=08405ef1", "logo.webp?v=215ff01d", "skins.webp?v=f040808e", "atlas.webp?v=45efaa4f", "scene.webp?v=288ba83c", "bagel.woff2?v=e082dfb2", "jua.woff2?v=d154da5f"];
+const V = 'toegeun-909b97db', CORE = ["./", "game.css?v=cec0f956", "game.js?v=3341a73c", "logo.webp?v=215ff01d", "skins.webp?v=f040808e", "atlas.webp?v=45efaa4f", "scene.webp?v=288ba83c", "bagel.woff2?v=e082dfb2", "jua.woff2?v=d154da5f"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('toegeun-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

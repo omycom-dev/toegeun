@@ -988,7 +988,7 @@ class Stage {
     const m = this.lm; if (!n || e.t < 3 || !m || m.t !== e.t) return; const k = this.T.find(q => q.rank && q.id === m.id && q.t < .1); if (k) { k.sub = this.gd.pow[e.t][0]; k.l = 1.25; }
   }
   count(f) { const q = this.tl; if (!q || this.time - q.at > 1.3 || !f.lk || f.lk.startsWith('work') || f.lk === 'burn') return; q.n++; q.eff = ''; this.sum((q.c > 2 ? q.c + '연쇄! ' : '') + `업무 ${q.n}건 처리!`, .56 + Math.min(.3, q.n * .05)); }
-  sum(s, z) { if (this.gd && this.gd.over) return; for (const q of this.T) if (q.tl) q.t = q.l; const r = this.t.get(s, ST.sum), m = .93 * this.w / (r.pw * this.u / 46); this.text(s, ST.sum, this.w / 2, this.Y(H * .90), { z: Math.min(z, m), l: 1.25, vy: -.3 * this.u, tl: 1 }); }
+  sum(s, z) { if (this.gd && this.gd.over) return; for (const q of this.T) if (q.tl) q.t = q.l; const r = this.t.get(s, ST.sum), m = .87 * this.w / (r.pw * this.u / 46); this.text(s, ST.sum, this.w / 2, this.Y(H * .90), { z: Math.min(z, m), l: 1.25, vy: -.3 * this.u, tl: 1 }); }
   sigh() { for (const v of this.V.values()) { v.ex = 'happy'; v.et = 1.3; v.ax = 0; v.ay = 1; v.sv += 3; } this.puff(this.w / 2, this.Y(H * .9), 9, [255, 255, 255], 1.6, .5); this.ring(this.w / 2, this.Y(H * .9), 5 * this.u, [150, 245, 170]); }
   near(sim, x, y) { let m = null, bd = 9; for (const b of sim.bodies) { const d = (b.x - x) * (b.x - x) + (b.y + b.r * .7 - y) * (b.y + b.r * .7 - y); if (d < bd) { bd = d; m = b; } } return m && this.v(m.id); }
   cast(e, sim) {
@@ -1645,7 +1645,7 @@ G.frame = function (s, dt, aim) {
   // 선을 넘은 순간부터: 다른 말은 모두 숨기고 남은 초만
   const dz = $('#dz'); if (ov) { if (dz.hidden) { G.hush(); stage.T.length = 0; dz.hidden = false; dz.style.top = yp(TS.DROP_Y + 2.5); } ovT += dt; ovD = 0; const q = Math.max(0, s.s.grace - s.danger); set('dz', q.toFixed(1), v => { $('#dzn').textContent = v; $('#dzf').style.width = clamp(q / s.s.grace, 0, 1) * 100 + '%'; }); }
   else if (!dz.hidden) { ovD += dt; if (ovD > .3) { dz.hidden = true; if (ovT > .5 && !s.over) relief(s, '휴, 살았다!'); ovT = 0; } }
-  const use = !ov ? 0 : s.charge >= HEROES[s.hero].need ? 1 : s.stamps > 0 ? 2 : 3; set('use', use, v => { $('#bhero').classList.toggle('now', v === 1); $('#bstamp').classList.toggle('now', v === 2); if (v) $('#dzt').textContent = ['', '왼쪽 아래 기술을 누르세요!', '도장을 누르고 맨 위 떡에 콕!', '위쪽 떡을 합치면 살아요'][v]; });
+  const use = !ov ? 0 : s.charge >= HEROES[s.hero].need ? 1 : s.stamps > 0 ? 2 : 3; set('use', use, v => { $('#bhero').classList.toggle('prs', v === 1); $('#bstamp').classList.toggle('prs', v === 2); if (v) $('#dzt').textContent = ['', '왼쪽 아래 기술을 누르세요!', '도장을 누르고 맨 위 떡에 콕!', '위쪽 떡을 합치면 살아요'][v]; });
   // 소리: 여유(기본) → 바쁨(북 하나 더) → 위험(더 빠르게 + 심장 소리)
   AUD.hot(Math.max([0, .42, 1, 1][st], s.boss ? .6 : 0, s.overtime ? .8 : 0)); const rt = st === 3 ? 1.11 : st === 2 ? 1.06 : 1; set('rate', rt, v => AUD.rate(v)); if (st > 1 && dt && !lost) { heart -= dt; if (heart <= 0) { heart = st === 3 ? .6 : 1.2; AUD.heart(st === 3 ? .8 : .45); stage.beatH = 1; } } else heart = .3;
   // 5초 동안 가만히 있거나 위험하면 바로 합쳐지는 자리를 비춰 준다
@@ -1966,7 +1966,7 @@ function start(o = {}, ui) {
   const seed = o.vs ? o.vs.seed : o.sd ? o.sd >>> 0 : o.daily ? M.dailySeed() : (Math.random() * 4294967296) >>> 0, rule = o.vs ? o.vs.rule : o.daily ? M.rule() : wk ? TS.DAYS[o.wd].k : 'none', fair = o.daily || o.duel || (o.vs && o.vs.rule !== 'none' && RULES[o.vs.rule].day === undefined); const boost = fair ? { foeHp: o.duel ? .7 : 1.25 } : M.boost();
   sim = new Sim({ seed: tut ? 20261223 : seed, rule, hero: S.hero, boost, stamps: fair || o.vs ? 1 : M.stamps(), tutorial: tut, week: wk ? W7.w : 1, help: o.help || 1, mode: o.duel ? 'duel' : o.daily ? 'daily' : 'day' }); stage.tip = S.par < 3 ? 3 : 0; run.rule = rule; run.seed = seed; run.tut = tut; run.bestTier = S.max; sim.maxTier = 0;
   if (!fair && !o.vs) { const add = Math.min(2, S.stamp); if (add && !tut) { S.stamp -= add; sim.stamps += add; } } const hd = wk && !tut && o.hand && o.wd === W7.d ? o.hand : null; if (hd) sim.handover(hd.t, hd.late);
-  if (tut) { sim.load([{ t: 5, x: 1.6, y: 1.08 }, { t: 4, x: 3.75, y: .9 }, { t: 3, x: 5.5, y: .73 }, { t: 2, x: 7, y: .58 }]); sim.s.magnet = 3; sim.luckBar = 58; sim.need = 34; run.step = 0; aim = 7; [[5, 2.9, 12], [3.2, 3.6, 16], [6.9, 3.5, 18]].forEach(q => { const f = sim._foe('mail', q[0], q[1]); f.stun = 99; f.hp = f.max = q[2]; }); sim.nextWave = 1e9; }
+  if (tut) { sim.load([{ t: 5, x: 1.6, y: 1.08 }, { t: 4, x: 3.75, y: .9 }, { t: 3, x: 5.5, y: .73 }, { t: 2, x: 7, y: .58 }]); sim.s.magnet = 3; sim.luckBar = 58; sim.need = 34; run.step = 0; aim = 7; [[5, 2.9, 12], [3.2, 3.6, 16], [6.9, 3.5, 18]].forEach(q => { const f = sim._foe('mail', q[0], q[1]); f.stun = 99; f.hp = f.max = 60; f.tu = q[2]; }); sim.nextWave = 1e9; }
   GUIDE.start(sim, run, stage); if (tut) { GUIDE.say('같은 떡 위로 끌어다 놓으세요', { p: 3, ms: 6e4, c: 'co', pos: 'mid' }); GUIDE.finger(3.2, 7); } else if (!S.tut) hint('같은 떡끼리 닿으면 승진!', '18시까지 넘치지 않게 버티세요', 5000); else if (wk) { const d = TS.DAYS[o.wd]; hint(hd ? `인수인계: ${ga(NAMES[hd.t])} 같이 출근했어요` : d.txt, o.help > 1 ? '업무도 조금 덜어 드렸어요' : hd ? '지난번 굳은 자리를 넘으면 보너스가 있어요' : '', hd ? 4200 : 3400, 'sm'); } else if (rule !== 'none') { hint(RULES[rule].name, RULES[rule].txt, 4200); } $('#ghost').hidden = !o.vs && !o.gung; if (o.gung) $('#ghost').innerHTML = `내 유형까지 <b>${TYPE.N}</b>개`; $('#otbar').hidden = true; $('#rival').hidden = !o.duel; $('#himg').src = U.portrait(HEROES[S.hero].tier); $('#hname').textContent = HEROES[S.hero].skill; dayBar();
   const race = ui && GUIDE.needRace(); mode = 'play'; paused = false; acc = 0; arm = false; hud = {}; AUD.music('play'); AUD.rate(1); AUD.hot(0); AUD.sfx('v_go', { v: .9 }); AUD.sfx('stamp', { d: .1 }); stage.min = sim.clockMin(); if (o.duel) duelSet(o.duel);
   if (race) { const me = run; paused = true; GUIDE.race(() => { if (run === me && mode === 'play' && $('#modal').hidden) paused = false; }); }
@@ -1979,7 +1979,7 @@ const hint = (t, s, ms = 3000, c = '', p = 2) => GUIDE.say(t, { s, ms, c, p });
 const MEET = { bubble: '단톡방 알림이 울려요', sheet: '엑셀 정리는 느리지만 단단해요', phone: '급한 전화는 두 칸씩 뛰어내려요', ppt: '최종.ppt는 잡으면 둘로 늘어나요', meet: '회의는 옆 업무를 지켜 줘요', reject: '반려는 놓치면 돌떡이 두 개!', alarm: '마감 알람은 두 칸씩 뛰어요' };
 function meet(e) { const S = M.get(); if (e.k !== 'spawn' || e.boss || !MEET[e.type] || S.met[e.type] || run.duel || (run.tut && sim.now < 40)) return; S.met[e.type] = 1; hint(MEET[e.type], '', 2600, 'sm'); }
 function tutor(e) {   // 첫 판은 첫 연쇄를 본 뒤에 업무가 온다
-  if (e.k === 'drop' && run.step === 0) { run.step = 1; GUIDE.hush(); } if (e.k === 'merge' && !run.m1) { run.m1 = 1; if (sim.nextWave > 1e8) { sim.nextWave = sim.now + 4.6; for (const f of sim.foes) f.stun = 0; } } if (sim.now > 14 && sim.s.magnet >= 3) sim.s.magnet -= 3;
+  if (e.k === 'drop' && run.step === 0) { run.step = 1; GUIDE.hush(); } if (e.k === 'merge' && !run.m1) { run.m1 = 1; if (sim.nextWave > 1e8) { sim.nextWave = sim.now + 4.6; for (const f of sim.foes) { f.stun = 0; if (f.tu) f.hp = f.max = Math.min(f.hp, f.tu); } } } if (sim.now > 14 && sim.s.magnet >= 3) sim.s.magnet -= 3;
 }
 function dispatch() {
   const L = sim.ev; if (!L.length) return; sim.ev = [];
