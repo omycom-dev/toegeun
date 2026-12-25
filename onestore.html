@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="18시까지 찜기가 넘치지 않게 떡을 합쳐 승진시키고 칼퇴하세요. 넘치면 떡이 굳어요. 한 판 3분, 설치도 가입도 없는 무료 웹게임입니다.">
 <meta name="theme-color" content="#2b120b"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="preload" as="image" href="logo.webp?v=215ff01d"><link rel="preload" as="image" href="skins.webp?v=f040808e"><link rel="preload" as="image" href="atlas.webp?v=45efaa4f"><link rel="preload" as="image" href="scene.webp?v=288ba83c"><link rel="preload" as="font" href="bagel.woff2?v=62e7d1e3" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="game.css?v=518b706d">
+<link rel="preload" as="image" href="logo.webp?v=215ff01d"><link rel="preload" as="image" href="skins.webp?v=f040808e"><link rel="preload" as="image" href="atlas.webp?v=45efaa4f"><link rel="preload" as="image" href="scene.webp?v=288ba83c"><link rel="preload" as="font" href="bagel.woff2?v=e082dfb2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css?v=5088d1a1">
 </head><body>
 <div id="game">
   <canvas id="cv" aria-label="굳기 전에 퇴근 게임 화면"></canvas>
@@ -18,18 +18,22 @@
   <section id="hud" hidden>
     <div class="top">
       <button id="bpause" class="rnd" aria-label="잠시 멈춤"><b></b><b></b></button>
-      <div class="clock"><span id="clk">09:00</span><div id="goals" hidden><span id="g1"></span><span id="g2"></span></div><div class="day"><i id="dayf"></i><em style="left:33.3%"></em><em style="left:66.6%"></em><em style="left:93%"></em><s id="lastm" hidden></s></div></div>
-      <div class="sc"><span id="score">0</span><small><i class="ic" data-i="i_bean"></i><span id="coins">0</span></small></div>
+      <div id="bd" class="s0">
+        <div class="l1"><span id="mood"><img id="mface" alt=""><b id="mword">여유</b></span><span id="left"><small id="tlab">퇴근까지</small><b id="tnum">3:45</b></span><span class="sc"><b id="score">0</b><small><i class="ic" data-i="i_bean"></i><span id="coins">0</span></small></span></div>
+        <div class="ln"><span>퇴근</span><div class="day"><i id="dayf"><b id="clk">09:00</b></i><em></em><em></em><em></em><s id="lastm" hidden></s><img id="runner" alt=""></div><u id="door"></u></div>
+        <div class="ln" id="hardw"><span>굳음</span><div class="hard"><i id="hardf"></i><b id="hardn">0%</b></div><u><img id="stf" alt=""></u></div>
+      </div>
     </div>
-    <div id="xpw"><i id="xpf"></i></div>
+    <div id="goals" hidden><span id="g1"></span><span id="g2"></span></div>
     <div id="ghost" hidden></div>
     <div id="rival" hidden><canvas id="rcv" width="120" height="150"></canvas><span id="rname"></span></div>
     <div id="hint" hidden></div>
+    <div id="dz" hidden><b>굳기까지 <span id="dzn">3.0</span>초!</b><i><i id="dzf"></i></i><small id="dzt">위쪽 떡을 합치면 살아요</small></div>
     <div id="exit" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M27 5h12v34H27" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M4 22h22M18 13l9 9-9 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>퇴근</b></div>
     <div id="otbar" hidden><div><small>야근 배율</small><b id="mult">x1.00</b></div><button id="bhome" class="btn gold">지금 퇴근</button></div>
     <div class="bot">
       <button id="bhero" class="skill" aria-label="대표 직원 기술"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle id="hring" cx="50" cy="50" r="45"/></svg><img id="himg" alt=""><span id="hname"></span></button>
-      <div class="mid"><div class="luck"><i id="luckf"></i><span>떡상 기운</span></div><div class="next"><small>다음</small><canvas id="nxt" width="200" height="72"></canvas></div></div>
+      <div class="mid"><div class="pills"><div id="xpw" class="luck"><i id="xpf"></i><span>복지</span></div><div id="luckw" class="luck"><i id="luckf"></i><span>떡상 기운</span></div></div><div class="next"><small>다음</small><canvas id="nxt" width="200" height="72"></canvas></div></div>
       <button id="bstamp" class="skill st" aria-label="승진 도장"><i class="ic" data-i="i_stamp"></i><b id="stn">1</b><span>승진 도장</span></button>
     </div>
     <div id="onebar" hidden></div>
@@ -106,5 +110,5 @@ const init = n => sdk.initializeAsync().then(i => { if (i.err) return; on = 1; e
 // 바깥 주소(유튜브 멘탈가루)는 앱이 열어 준다. 앱이 막으면 주소를 복사해 준다
 addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="http"]'); if (!a || !on) return; e.preventDefault(); sdk.openDeeplink(a.href).catch(async () => UI.toast(await NET.copy(a.href) ? '주소를 복사했어요. 인터넷 앱에 붙여 넣으면 열려요' : "유튜브에서 '멘탈가루'를 찾아 주세요", 3600)); }, true);
 </script>
-<script defer src="game.js?v=55efb924"></script>
+<script defer src="game.js?v=08405ef1"></script>
 </body></html>
