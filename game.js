@@ -936,7 +936,7 @@ class Stage {
         const c0 = COL[e.from]; this.burst(x, y, 9 + e.t * 2, c0, 7 + e.t * .7, { up: 3, size: .8 + e.t * .05 }); this.puff(x, y, 3 + (e.t >> 1), c0.map(q => (q + 255) / 2), .8 + e.t * .1, .42); this.ring(x, y, r * 1.6, [255, 246, 220]); this.glow(x, y, r * 3.2, c.map(q => (q + 255) / 2), .3, .55);
         const G = this.gd, hush = G && G.over; this.lm = { id: e.id, t: e.t };
         if (e.combo >= 2 && !hush) { for (const q of this.T) if (q.cb) q.t = q.l; this.text(e.combo + '연쇄!', ST.combo, 0, -u * .55, { id: e.id, ax: x, ay: y - r, side: -1, z: .62 + Math.min(.6, e.combo * .07), l: .95, vy: -1.0 * u, cb: 1 }); }
-        if (e.t >= (G ? 3 : 5) && !hush) { for (const q of this.T) if (q.rank) q.t = Math.max(q.t, q.l * .8); this.text(NAMES[e.t] + (e.first ? ' 첫 승진!' : ' 승진!'), ST.rank, 0, 0, { id: e.id, ax: x, ay: y + r * .74, side: .74, z: .47 + e.t * .034, l: 1.05, vy: 0, rank: 1 }); }
+        if (e.t >= (G ? 3 : 5) && !hush) { for (const q of this.T) if (q.rank) q.t = Math.max(q.t, q.l * (G ? .93 : .8)); this.text(NAMES[e.t] + (e.first ? ' 첫 승진!' : ' 승진!'), ST.rank, 0, 0, { id: e.id, ax: x, ay: y + r * .74, side: .74, z: .47 + e.t * .034, l: 1.05, vy: 0, rank: 1 }); }
         this.kick(.04 + e.t * .028); if (big) { this.zoom = Math.max(this.zoom, .012 + (e.t - 5) * .006); for (let i = 0; i < e.t * 2; i++) this.p({ x, y, vx: rnd(-9, 9) * u, vy: rnd(-13, -2) * u, l: rnd(.6, 1.1), s: rnd(.3, .6) * u, c: [255, 236, 170], k: 'star4', add: .8, g: 16 * u, dr: 1.2, r: rnd(TAU), vr: rnd(-5, 5) }); }
         this.sound('merge', e.t, e.combo); this.hap(e.t >= 7 ? 28 : e.t >= 5 ? 16 : 8); break;
       }
@@ -1545,8 +1545,8 @@ class Pulse {
     this.over = s.danger > 0; let h = clamp((this.p - .10) / .82, 0, 1) * .92; if (this.over) h = Math.max(h, .92 + .08 * clamp(s.danger / s.s.grace, 0, 1)); this.hard = h;
     const beat = TS.TUNE.beat * s.s.beat * (s.overtime ? Math.max(.62, 1 - (s.t - DAY_END) / 420) : 1), rest = beat - s.beatT + (s.freeze || 0) * beat; this.near = [];
     for (const f of s.foes) { if (f.boss || f.dead || f.hp <= f.inc) continue; const n = beats(f); if (n < 3) this.near.push({ id: f.id, x: f.x, n, t: rest + (n - 1) * beat, k: f.def.stones, name: f.def.name }); } this.near.sort((a, b) => a.t - b.t);
-    const busy = this.near.length > 1, want = this.over || this.p >= LV.hi ? 2 : this.p >= LV.bi || busy ? 1 : 0; this.held += dt;
-    if (want > this.st) { this.dn = 0; this.up += dt; if (this.over || this.up >= .25) { this.st = want; this.up = this.held = 0; return 1; } }
+    const aim = s.foes.some(f => f.boss && f.aim && !f.dead), busy = this.near.length > 1 || aim, want = this.over || this.p >= LV.hi ? 2 : this.p >= LV.bi || busy ? 1 : 0; this.held += dt;
+    if (want > this.st) { this.dn = 0; this.up += dt; if (this.over || aim || this.up >= .25) { this.st = want; this.up = this.held = 0; return 1; } }
     else { this.up = 0; const ok = this.st === 2 ? !this.over && this.p < LV.lo : this.st === 1 && this.p < LV.bo && !busy; this.dn = ok ? this.dn + dt : 0; if (this.dn >= 1.2) { this.st--; this.dn = 0; const k = this.held; this.held = 0; this.was = k; return -1; } }
     return 0;
   }

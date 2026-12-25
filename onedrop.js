@@ -779,7 +779,7 @@ class Stage {
         const c0 = COL[e.from]; this.burst(x, y, 9 + e.t * 2, c0, 7 + e.t * .7, { up: 3, size: .8 + e.t * .05 }); this.puff(x, y, 3 + (e.t >> 1), c0.map(q => (q + 255) / 2), .8 + e.t * .1, .42); this.ring(x, y, r * 1.6, [255, 246, 220]); this.glow(x, y, r * 3.2, c.map(q => (q + 255) / 2), .3, .55);
         const G = this.gd, hush = G && G.over; this.lm = { id: e.id, t: e.t };
         if (e.combo >= 2 && !hush) { for (const q of this.T) if (q.cb) q.t = q.l; this.text(e.combo + '연쇄!', ST.combo, 0, -u * .55, { id: e.id, ax: x, ay: y - r, side: -1, z: .62 + Math.min(.6, e.combo * .07), l: .95, vy: -1.0 * u, cb: 1 }); }
-        if (e.t >= (G ? 3 : 5) && !hush) { for (const q of this.T) if (q.rank) q.t = Math.max(q.t, q.l * .8); this.text(NAMES[e.t] + (e.first ? ' 첫 승진!' : ' 승진!'), ST.rank, 0, 0, { id: e.id, ax: x, ay: y + r * .74, side: .74, z: .47 + e.t * .034, l: 1.05, vy: 0, rank: 1 }); }
+        if (e.t >= (G ? 3 : 5) && !hush) { for (const q of this.T) if (q.rank) q.t = Math.max(q.t, q.l * (G ? .93 : .8)); this.text(NAMES[e.t] + (e.first ? ' 첫 승진!' : ' 승진!'), ST.rank, 0, 0, { id: e.id, ax: x, ay: y + r * .74, side: .74, z: .47 + e.t * .034, l: 1.05, vy: 0, rank: 1 }); }
         this.kick(.04 + e.t * .028); if (big) { this.zoom = Math.max(this.zoom, .012 + (e.t - 5) * .006); for (let i = 0; i < e.t * 2; i++) this.p({ x, y, vx: rnd(-9, 9) * u, vy: rnd(-13, -2) * u, l: rnd(.6, 1.1), s: rnd(.3, .6) * u, c: [255, 236, 170], k: 'star4', add: .8, g: 16 * u, dr: 1.2, r: rnd(TAU), vr: rnd(-5, 5) }); }
         this.sound('merge', e.t, e.combo); this.hap(e.t >= 7 ? 28 : e.t >= 5 ? 16 : 8); break;
       }
